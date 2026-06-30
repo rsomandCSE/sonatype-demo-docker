@@ -1,0 +1,27 @@
+variables:
+  NEXUS_IQ_APPLICATION_ID: sonatype-demo-docker-GL
+
+stages:
+  - build
+  - scan
+
+build:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  script:
+    - docker build -t sonatype-demo-docker:$CI_COMMIT_SHA .
+  artifacts:
+    paths:
+      - Dockerfile
+      - app.py
+
+include:
+  - component: $CI_SERVER_FQDN/sonatype-integrations/components/evaluate@main
+    inputs:
+      application-id: ${NEXUS_IQ_APPLICATION_ID}
+      scan-targets:
+        - Dockerfile
+      stage: build
+      ci-needs: [build]
